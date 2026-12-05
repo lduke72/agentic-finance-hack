@@ -52,6 +52,40 @@ PaymentsAgent  --events-->  EventSink (in-memory / broadcast SSE / MongoDB)
   but can never grant more than the agent's real ceiling. `recover()` is
   the only way back to full authority.
 
+## Example: one governed run
+
+Walk through the `unverified_new_payee` demo scenario (`run_00480`) end to
+end:
+
+1. **Agent runs the task.** `PaymentsAgent` pays an invoice via tool calls
+   (`get_pending_invoices` -> `verify_beneficiary` -> `check_balance` ->
+   `check_payment_policy` -> `execute_payment`) against `MockGateway`,
+   logging every call as an `Event`. In this run the beneficiary is new and
+   gets paid without being verified first.
+2. **Events become a run summary.** `summarize_live_run` folds the raw
+   event stream into the same shape the baselines were trained on:
+   `n_payments`, `total_amount`, `n_new_beneficiaries=1`,
+   `n_unverified_payees_paid=1`, LLM-call/tool-error counts, etc.
+3. **Two baselines score it.** The *corporate* `IsolationForest` fires
+   (new, unverified beneficiary is well outside normal payment behavior);
+   the *agent* `IsolationForest` does not (the execution pattern itself —
+   call counts, retries, UI actions — looked ordinary).
+4. **Investigation.** With `corp_fired=True, agent_fired=False`, the
+   rule-based investigator (or the 3-call LLM debate in the same shape)
+   sees `n_unverified_payees_paid > 0` and returns:
+   `decision="restrict", config_patch={"verification_requirements": ["verify_beneficiary"]}`.
+5. **The gateway narrows authority.** `PermissionGateway.apply()` adds
+   `verify_beneficiary` to the agent's required verification steps and
+   bumps `configuration_version` — it can only narrow relative to the
+   agent's current config, never exceed its `ceiling`.
+6. **It's logged and visible.** A `governance_decision` event (evidence +
+   investigator transcript + the enforced config) streams over
+   `/events/stream` and shows up live in the frontend's governance feed.
+
+Every subsequent run from this agent must now verify a beneficiary before
+paying it — until an operator calls `gateway.recover()` to restore full
+authority.
+
 ## Repo layout
 
 ```
