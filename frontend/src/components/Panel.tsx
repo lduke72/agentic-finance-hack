@@ -8,11 +8,11 @@ export function Panel({
 }: PropsWithChildren<{ title?: string; action?: ReactNode; className?: string }>) {
   return (
     <div
-      className={`rounded-xl border border-[#22304a] bg-[#121a2b] p-4 flex flex-col gap-3 ${className}`}
+      className={`rounded-2xl bg-[var(--panel)] p-5 flex flex-col gap-3 shadow-[var(--shadow-card)] ${className}`}
     >
       {title && (
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#7f93b3]">{title}</h2>
+          <h2 className="text-sm font-semibold text-[var(--text)]">{title}</h2>
           {action}
         </div>
       )}

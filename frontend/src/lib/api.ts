@@ -1,4 +1,4 @@
-import type { GatewayState, LiveRunResult, ProcessRunResult } from "./types";
+import type { GatewayState, LiveRunResult, PlatformInfo, ProcessRunResult } from "./types";
 
 export const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "http://127.0.0.1:8000";
 
@@ -19,6 +19,8 @@ export const getState = () => request<GatewayState>("/state");
 export const resetGateway = () => request<GatewayState>("/reset", { method: "POST" });
 
 export const getDemoRuns = () => request<Record<string, string>>("/demo-runs");
+
+export const getPlatformInfo = () => request<PlatformInfo>("/platform-info");
 
 export const processDemoRun = (name: string) =>
   request<ProcessRunResult>(`/demo-runs/${encodeURIComponent(name)}/process`, { method: "POST" });

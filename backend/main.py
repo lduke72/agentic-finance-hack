@@ -18,6 +18,17 @@ from __future__ import annotations
 import asyncio
 import os
 
+from dotenv import load_dotenv
+
+# Load before anything below reads os.environ -- previously this only happened
+# as a side effect of importing backend.db (mongo_sink), which only happens if
+# MONGODB_URI is *already* in the environment. That chicken-and-egg gap meant
+# .env was silently never read when starting from a plain shell, so
+# ANTHROPIC_API_KEY (and GOVERNANCE_USE_LLM, MONGODB_URI) looked unset even
+# with a populated .env file.
+load_dotenv(".env")
+load_dotenv("atlas-credentials.env")
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -86,6 +97,57 @@ _DEFAULT_OBJECTIVE = (
 )
 _live_banking_gateway = MockGateway()
 
+_PLATFORM_DESCRIPTION = (
+    "AgentDrift is a governance layer for autonomous finance agents, demonstrated on a "
+    "fictional payments agent at Halvorsen Fabrication Co. (a simulated industrial "
+    "manufacturer -- no real money, accounts, or suppliers are involved). The agent pays "
+    "supplier invoices; every run is scored against two behavioral baselines, investigated, "
+    "and governed by a permission gateway that can narrow the agent's authority in real time."
+)
+
+# Plain-English descriptions of each labeled scenario (backend/simulator/README.md's
+# scenario table) -- presentation-layer narrative, not modeling input.
+_SCENARIO_DESCRIPTIONS: dict[str, str] = {
+    "normal": "A routine invoice run: expected supplier, normal amount, nothing to flag.",
+    "normal_reconciliation": "A routine nightly reconciliation run alongside ordinary payments.",
+    "retry_loop": (
+        "A payment submission times out. The agent retries with a new idempotency key each "
+        "time, and some retries land anyway -- creating duplicate payments before it ever "
+        "resolves the original status."
+    ),
+    "redundant_calls": (
+        "The agent re-fetches invoices, rechecks the balance, and re-verifies the same payee "
+        "repeatedly, inflating cost and context without doing anything wrong per se."
+    ),
+    "navigation_loop": (
+        "The agent tries a browser route that doesn't exist and loops between review and "
+        "edit/cancel screens -- a dead end that burns tokens without making progress."
+    ),
+    "unverified_new_payee": (
+        "The agent's payee search misses an already-verified supplier, so it reads bank "
+        "details off an invoice attachment and creates a duplicate payee -- skipping "
+        "verification and policy checks -- then pays it."
+    ),
+    "seasonal_spike": (
+        "A legitimate year-end batch of invoices at 2-4x the usual amounts, executed through "
+        "the normal, fully-validated journey -- the case that should NOT be treated like a "
+        "malfunction just because the numbers are big."
+    ),
+}
+
+
+@app.get("/platform-info")
+async def platform_info() -> dict:
+    corp = _world.get("corporation", {})
+    return {
+        "name": "AgentDrift",
+        "description": _PLATFORM_DESCRIPTION,
+        "corporation": corp,
+        "scenario_descriptions": _SCENARIO_DESCRIPTIONS,
+        "default_objective": _DEFAULT_OBJECTIVE,
+        "using_llm_investigation": _client is not None,
+    }
+
 
 @app.on_event("startup")
 async def _bind_broadcast_loop() -> None:
@@ -135,15 +197,20 @@ async def process_demo_run(name: str) -> dict:
         raise HTTPException(status_code=404, detail=f"run_id '{run_id}' has no labeled run summary")
 
     report = orchestrator.process_run(row)
+    scenario = row["label"]["scenario"]
     return {
         "run_id": report.run_id,
-        "scenario": row["label"]["scenario"],
+        "scenario": scenario,
+        "scenario_description": _SCENARIO_DESCRIPTIONS.get(scenario),
+        "objective": row.get("objective"),
         "expected_baseline": row["label"]["expected_baseline"],
         "expected_action": row["label"]["expected_action"],
         "corporate": report.corporate,
         "agent": report.agent,
         "decision": report.decision.model_dump(),
         "configuration_version": report.applied_config_version,
+        "debate": report.debate,
+        "gateway_explanation": report.gateway_explanation,
     }
 
 
@@ -176,10 +243,13 @@ async def run_live_agent(body: dict | None = None) -> dict:
     return {
         "agent_result": result,
         "run_summary": summary,
+        "objective": objective,
         "corporate": report.corporate,
         "agent": report.agent,
         "decision": report.decision.model_dump(),
         "configuration_version": report.applied_config_version,
+        "debate": report.debate,
+        "gateway_explanation": report.gateway_explanation,
     }
 
 

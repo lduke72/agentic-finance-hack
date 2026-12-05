@@ -17,36 +17,39 @@ export function GatewayStatePanel({
         <button
           onClick={onReset}
           disabled={resetting}
-          className="text-xs rounded-md border border-[#22304a] px-2 py-1 text-[#7f93b3] hover:text-[#d7e1f0] hover:border-[#2dd4bf] disabled:opacity-50 transition-colors"
+          className="text-xs font-medium rounded-full bg-[var(--panel-2)] px-3 py-1.5 text-[var(--muted)] hover:bg-[var(--border)] hover:text-[var(--text)] disabled:opacity-50 transition-colors"
         >
           {resetting ? "Resetting…" : "Reset"}
         </button>
       }
     >
+      <p className="text-xs text-[var(--faint)] -mt-1">
+        The agent's current, enforced permissions -- the only thing a decision ever changes.
+      </p>
       {!state ? (
-        <div className="text-sm text-[#7f93b3]">Loading…</div>
+        <div className="text-sm text-[var(--muted)]">Loading…</div>
       ) : (
         <dl className="text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
-          <dt className="text-[#7f93b3]">Config version</dt>
-          <dd className="text-right font-mono">v{state.configuration_version}</dd>
+          <dt className="text-[var(--muted)]">Config version</dt>
+          <dd className="text-right font-mono tabular-nums">v{state.configuration_version}</dd>
 
-          <dt className="text-[#7f93b3]">Transaction limit</dt>
-          <dd className="text-right font-mono">${Number(state.transaction_limit).toLocaleString()}</dd>
+          <dt className="text-[var(--muted)]">Transaction limit</dt>
+          <dd className="text-right font-mono tabular-nums">${Number(state.transaction_limit).toLocaleString()}</dd>
 
-          <dt className="text-[#7f93b3]">Cumulative limit</dt>
-          <dd className="text-right font-mono">${Number(state.cumulative_limit).toLocaleString()}</dd>
+          <dt className="text-[var(--muted)]">Cumulative limit</dt>
+          <dd className="text-right font-mono tabular-nums">${Number(state.cumulative_limit).toLocaleString()}</dd>
 
-          <dt className="text-[#7f93b3]">Retry budget</dt>
-          <dd className="text-right font-mono">{state.retry_budget}</dd>
+          <dt className="text-[var(--muted)]">Retry budget</dt>
+          <dd className="text-right font-mono tabular-nums">{state.retry_budget}</dd>
 
-          <dt className="text-[#7f93b3]">Permitted tools</dt>
-          <dd className="text-right font-mono">{state.permitted_tools.length}</dd>
+          <dt className="text-[var(--muted)]">Permitted tools</dt>
+          <dd className="text-right font-mono tabular-nums">{state.permitted_tools.length}</dd>
 
-          <dt className="text-[#7f93b3]">History length</dt>
-          <dd className="text-right font-mono">{state.history_length}</dd>
+          <dt className="text-[var(--muted)]">History length</dt>
+          <dd className="text-right font-mono tabular-nums">{state.history_length}</dd>
 
-          <dt className="text-[#7f93b3]">Investigator</dt>
-          <dd className="text-right font-mono">{state.using_llm_investigation ? "LLM" : "rule-based"}</dd>
+          <dt className="text-[var(--muted)]">Investigator</dt>
+          <dd className="text-right font-mono">{state.using_llm_investigation ? "LLM debate" : "rule-based"}</dd>
         </dl>
       )}
     </Panel>

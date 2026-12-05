@@ -21,11 +21,14 @@ const STAGE_LABEL: Record<StageId, string> = {
   governor: "Governor",
 };
 
+// Neutral default; color is reserved for what the gateway actually decided.
+const DEFAULT_ACTIVE_COLOR = "#8a8470";
+
 const DECISION_COLOR: Record<string, string> = {
-  allow: "#2dd4bf",
-  restrict: "#f5b142",
-  escalate: "#f5b142",
-  suspend: "#ef5b5b",
+  allow: "#4c8b5b",
+  restrict: "#b4682b",
+  escalate: "#b4682b",
+  suspend: "#b1473c",
 };
 
 function stageForEvent(eventType: string): StageId | null {
@@ -37,7 +40,7 @@ function stageForEvent(eventType: string): StageId | null {
       return "agent";
     case "anomaly_detected":
       return "monitor";
-    case "memory_retrieved":
+    case "investigation_debate":
       return "investigation";
     case "governance_decision":
       return "governor";
@@ -53,10 +56,10 @@ function StageNode({ data }: NodeProps<{ label: string; active: boolean; color: 
       transition={data.active ? { duration: 1.1, repeat: Infinity, ease: "easeInOut" } : {}}
       className="rounded-lg px-4 py-2.5 text-sm font-medium border-2 text-center"
       style={{
-        borderColor: data.active ? data.color : "#22304a",
-        background: data.active ? `${data.color}22` : "#0f1626",
-        color: data.active ? data.color : "#d7e1f0",
-        boxShadow: data.active ? `0 0 16px ${data.color}55` : "none",
+        borderColor: data.active ? data.color : "#272a2f",
+        background: data.active ? `${data.color}22` : "#101113",
+        color: data.active ? data.color : "#e7e8ea",
+        boxShadow: data.active ? `0 0 16px ${data.color}40` : "none",
         minWidth: 110,
       }}
     >
@@ -77,13 +80,13 @@ const BASE_POSITIONS: Record<StageId, { x: number; y: number }> = {
 
 export function AgentJourney({ latestEvent, lastDecision }: { latestEvent: LiveEvent | null; lastDecision: Decision | null }) {
   const activeStage = latestEvent ? stageForEvent(latestEvent.event_type) : null;
-  const decisionColor = lastDecision ? DECISION_COLOR[lastDecision.decision] ?? "#2dd4bf" : "#2dd4bf";
+  const decisionColor = lastDecision ? DECISION_COLOR[lastDecision.decision] ?? DEFAULT_ACTIVE_COLOR : DEFAULT_ACTIVE_COLOR;
 
   const nodes: Node[] = useMemo(
     () =>
       (Object.keys(STAGE_LABEL) as StageId[]).map((id) => {
         const active = id === activeStage || (id === "gateway" && activeStage === "governor");
-        const color = id === "governor" || id === "gateway" ? decisionColor : "#2dd4bf";
+        const color = id === "governor" || id === "gateway" ? decisionColor : DEFAULT_ACTIVE_COLOR;
         return {
           id,
           type: "stage",
@@ -111,7 +114,7 @@ export function AgentJourney({ latestEvent, lastDecision }: { latestEvent: LiveE
         animated: activeStage === "governor",
         style: { stroke: decisionColor, strokeDasharray: "4 4" },
         label: "config patch",
-        labelStyle: { fill: "#7f93b3", fontSize: 11 },
+        labelStyle: { fill: "#9a9da3", fontSize: 11 },
       },
     ],
     [activeStage, decisionColor],
@@ -119,7 +122,11 @@ export function AgentJourney({ latestEvent, lastDecision }: { latestEvent: LiveE
 
   return (
     <Panel title="Agent journey">
-      <div className="h-[220px] rounded-lg overflow-hidden border border-[#22304a]">
+      <p className="text-xs text-[var(--faint)] -mt-1">
+        Gateway and Governor light up together because the gateway enforces a decision the
+        same moment the governor makes it.
+      </p>
+      <div className="h-[220px] rounded-lg overflow-hidden border border-[var(--border)]">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -134,7 +141,7 @@ export function AgentJourney({ latestEvent, lastDecision }: { latestEvent: LiveE
           zoomOnPinch={false}
           zoomOnDoubleClick={false}
         >
-          <Background color="#22304a" gap={24} />
+          <Background color="#272a2f" gap={24} />
         </ReactFlow>
       </div>
     </Panel>

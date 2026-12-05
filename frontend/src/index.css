@@ -1,15 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0b1220;
-  --panel: #121a2b;
-  --panel-2: #0f1626;
-  --border: #22304a;
-  --text: #d7e1f0;
-  --muted: #7f93b3;
-  --teal: #2dd4bf;
-  --amber: #f5b142;
-  --red: #ef5b5b;
+  /* Warm, light chrome -- matches the reference dashboard's cream/white/pastel world. */
+  --bg: #f2efe8;
+  --panel: #ffffff;
+  --panel-2: #f7f4ed;
+  --border: #e9e4d6;
+  --border-strong: #d9d2bf;
+  --text: #211f1a;
+  --muted: #837c6c;
+  --faint: #ada588;
+
+  /* Single dark neutral accent for primary actions (filled pill buttons). */
+  --accent: #211f1a;
+  --accent-ink: #faf8f2;
+
+  /* Desaturated semantic colors, used only for decision severity / status. */
+  --ok: #4c8b5b;
+  --warn: #b4682b;
+  --danger: #b1473c;
+
+  /* Pastel badge pairs (bg/fg), reserved for the small icon tiles on stat cards. */
+  --badge-sage-bg: #dfead9;
+  --badge-sage-fg: #3c7a4b;
+  --badge-peach-bg: #f6e0c4;
+  --badge-peach-fg: #a8641f;
+  --badge-sand-bg: #ece6d6;
+  --badge-sand-fg: #7a705a;
+  --badge-lavender-bg: #ded9f2;
+  --badge-lavender-fg: #564f9c;
+
+  --shadow-card: 0 1px 2px rgba(33, 31, 26, 0.04), 0 10px 24px -8px rgba(33, 31, 26, 0.10);
 }
 
 html, body, #root {
@@ -21,12 +42,27 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  font-feature-settings: "tnum" 1;
+}
+
+::selection {
+  background: var(--border-strong);
+  color: var(--text);
 }
 
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: var(--border-strong);
   border-radius: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
 }
