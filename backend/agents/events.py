@@ -26,15 +26,27 @@ class InMemoryEventSink:
         self.events.append(event)
 
 
+class CompositeEventSink:
+    """Fans one event out to several sinks, e.g. an in-memory/broadcast sink
+    for live SSE plus a Mongo-backed sink for persistence at the same time."""
+
+    def __init__(self, sinks: list[EventSink]) -> None:
+        self._sinks = sinks
+
+    def emit(self, event: Event) -> None:
+        for sink in self._sinks:
+            sink.emit(event)
+
+
 class EventLogger:
     """Assigns identity and monotonic sequence numbers, then hands events to a sink."""
 
-    def __init__(self, sink: EventSink, *, run_id: str, agent_id: str, task_id: str) -> None:
+    def __init__(self, sink: EventSink, *, run_id: str, agent_id: str, task_id: str, start_sequence: int = 1) -> None:
         self._sink = sink
         self._run_id = run_id
         self._agent_id = agent_id
         self._task_id = task_id
-        self._sequence = itertools.count(1)
+        self._sequence = itertools.count(start_sequence)
 
     def log(
         self,

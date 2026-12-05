@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import uuid
 from decimal import Decimal
 from typing import Any, Optional
@@ -55,12 +56,22 @@ class PaymentsAgent:
         outcome, detail = "incomplete", "max iterations reached"
 
         for _ in range(MAX_ITERATIONS):
+            call_started = time.monotonic()
             response = self._client.messages.create(
                 model=DEFAULT_MODEL,
                 max_tokens=1024,
                 system=self._system_prompt(objective),
                 tools=[t for t in TOOL_SCHEMAS if t["name"] in self._config.permitted_tools],
                 messages=messages,
+            )
+            usage = getattr(response, "usage", None)
+            log.log(
+                "llm_call",
+                payload={
+                    "duration_ms": int((time.monotonic() - call_started) * 1000),
+                    "input_tokens": getattr(usage, "input_tokens", None),
+                    "output_tokens": getattr(usage, "output_tokens", None),
+                },
             )
             messages.append({"role": "assistant", "content": response.content})
 
@@ -128,7 +139,8 @@ class PaymentsAgent:
         else:
             raise ValueError(f"unknown tool: {name}")
 
-        log.log("tool_result", tool_name=name, payload=result)
+        loggable_payload = result if isinstance(result, dict) else {"result": result}
+        log.log("tool_result", tool_name=name, payload=loggable_payload)
         return result
 
     def _do_execute_payment(self, args: dict[str, Any]) -> dict[str, Any]:

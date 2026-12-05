@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 node_modules/
 .env
+atlas-credentials.env
 
 # Regenerate with: python backend/simulator/generate.py
 

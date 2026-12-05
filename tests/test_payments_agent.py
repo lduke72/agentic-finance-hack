@@ -84,6 +84,19 @@ def test_retry_budget_exhausted_blocks_repeated_execute_payment():
         agent._call_tool("execute_payment", payment_args, log)  # attempt 3 -- exceeds budget
 
 
+def test_get_pending_invoices_list_result_is_loggable():
+    """Regression test: get_pending_invoices returns a list, not a dict, and
+    Event.payload requires a dict -- _call_tool must wrap it before logging."""
+    agent = make_agent()
+    log = make_log(agent)
+
+    result = agent._call_tool("get_pending_invoices", {"account_id": "acct_001"}, log)
+
+    assert isinstance(result, list)
+    tool_result_event = next(e for e in agent.sink.events if e.event_type == "tool_result")
+    assert tool_result_event.payload == {"result": result}
+
+
 def test_events_are_logged_with_increasing_sequence():
     agent = make_agent()
     log = make_log(agent)

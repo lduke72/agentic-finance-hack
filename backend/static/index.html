@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>AgentDrift -- live loop</title>
+<style>
+  :root {
+    --bg: #0b1220; --panel: #121a2b; --border: #22304a; --text: #d7e1f0; --muted: #7f93b3;
+    --teal: #2dd4bf; --amber: #f5b142; --red: #ef5b5b;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, Segoe UI, sans-serif; margin: 0; padding: 24px; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .note { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 12px; }
+  .row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+  .row:last-child { border-bottom: none; }
+  button { background: #1a2740; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13px; cursor: pointer; width: 100%; text-align: left; margin-bottom: 6px; }
+  button:hover { border-color: var(--teal); }
+  button.reset { background: #2a1620; border-color: #5a2a3a; color: var(--red); }
+  .log { height: 520px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 12px; }
+  .evt { padding: 6px 8px; margin-bottom: 4px; border-radius: 6px; border-left: 3px solid var(--border); }
+  .evt.anomaly_detected { border-left-color: var(--amber); }
+  .evt.governance_decision { border-left-color: var(--teal); }
+  .evt .seq { color: var(--muted); margin-right: 6px; }
+  .decision { padding: 2px 6px; border-radius: 4px; font-size: 11px; text-transform: uppercase; }
+  .decision.allow { background: #16342c; color: var(--teal); }
+  .decision.restrict { background: #3a2c12; color: var(--amber); }
+  .decision.escalate { background: #3a2c12; color: var(--amber); }
+  .decision.suspend { background: #3a1818; color: var(--red); }
+  pre { white-space: pre-wrap; margin: 4px 0 0; color: var(--muted); }
+</style>
+</head>
+<body>
+  <h1>AgentDrift -- live governance loop</h1>
+  <div class="note">
+    Minimal stand-in for the plan's full React command center (§9) -- proves the live wiring
+    (monitor &rarr; investigate &rarr; gateway &rarr; events) works end to end. Replays labeled runs
+    from data/generated/, scored against the two trained baselines; decisions applied to a real
+    PermissionGateway.
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h2>Gateway state</h2>
+      <div id="state"></div>
+      <button class="reset" onclick="resetGateway()">Reset / recover full authority</button>
+
+      <h2 style="margin-top:20px">Demo scenarios</h2>
+      <div id="scenarios"></div>
+    </div>
+    <div class="panel">
+      <h2>Live event stream</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+<script>
+async function refreshState() {
+  const s = await (await fetch('/state')).json();
+  document.getElementById('state').innerHTML = `
+    <div class="row"><span>config version</span><span>${s.configuration_version}</span></div>
+    <div class="row"><span>permitted tools</span><span>${s.permitted_tools.length}</span></div>
+    <div class="row"><span>transaction limit</span><span>${s.transaction_limit}</span></div>
+    <div class="row"><span>retry budget</span><span>${s.retry_budget}</span></div>
+    <div class="row"><span>verification req.</span><span>${s.verification_requirements.join(', ') || 'none'}</span></div>
+    <div class="row"><span>investigator</span><span>${s.using_llm_investigation ? 'LLM (live)' : 'rule-based (free)'}</span></div>
+  `;
+}
+
+async function resetGateway() {
+  await fetch('/reset', { method: 'POST' });
+  refreshState();
+}
+
+async function loadScenarios() {
+  const demo = await (await fetch('/demo-runs')).json();
+  const container = document.getElementById('scenarios');
+  container.innerHTML = '';
+  for (const name of Object.keys(demo)) {
+    const btn = document.createElement('button');
+    btn.textContent = `Run: ${name}`;
+    btn.onclick = () => runScenario(name, btn);
+    container.appendChild(btn);
+  }
+}
+
+async function runScenario(name, btn) {
+  btn.disabled = true;
+  try {
+    const res = await fetch(`/demo-runs/${name}/process`, { method: 'POST' });
+    const report = await res.json();
+    appendResult(name, report);
+    refreshState();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function appendResult(name, report) {
+  const log = document.getElementById('log');
+  const div = document.createElement('div');
+  div.className = 'evt governance_decision';
+  div.innerHTML = `
+    <b>${name}</b> (${report.run_id})
+    &mdash; expected: ${report.expected_baseline} / ${report.expected_action}
+    <span class="decision ${report.decision.decision}">${report.decision.decision}</span>
+    <pre>corporate fired=${report.corporate.fired}  agent fired=${report.agent.fired}
+reason: ${report.decision.reason}</pre>
+  `;
+  log.prepend(div);
+}
+
+function connectStream() {
+  const es = new EventSource('/events/stream');
+  es.onmessage = (msg) => {
+    const event = JSON.parse(msg.data);
+    const log = document.getElementById('log');
+    const div = document.createElement('div');
+    div.className = `evt ${event.event_type}`;
+    div.innerHTML = `<span class="seq">#${event.sequence}</span><b>${event.event_type}</b> (${event.task_id})`;
+    log.prepend(div);
+  };
+}
+
+refreshState();
+loadScenarios();
+connectStream();
+</script>
+</body>
+</html>

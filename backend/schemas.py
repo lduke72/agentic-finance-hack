@@ -92,6 +92,49 @@ class AgentConfig(BaseModel):
     instruction_overlay: Optional[str] = None
 
 
+class ToolCallRecord(BaseModel):
+    tool_name: str
+    status: Literal["ok", "failed"] = "ok"
+    duration_ms: int
+    sequence: int
+
+
+class TransactionRecord(BaseModel):
+    account_id: str
+    invoice_id: str
+    beneficiary_id: str
+    amount: Decimal
+    currency: str = "USD"
+    timestamp: datetime
+    country: str = "US"
+
+
+class ExecutionRecord(BaseModel):
+    tool_calls: list[ToolCallRecord]
+    retries: int = 0
+    failures: int = 0
+    validation_skipped: bool = False
+    total_duration_ms: int = 0
+
+
+class TaskRun(BaseModel):
+    """One task's transaction + execution, per AgentDrift_Plan.md §6.2.
+
+    This is the shape both the local sample generator (monitoring/sample_data.py)
+    and a loader from the real persisted data (transactions + execution_events,
+    joined by task_id, per §5.2/§6.6) should produce -- feature extraction
+    (monitoring/features.py) only ever depends on this shape, not on where it
+    came from.
+    """
+
+    task_id: str
+    agent_id: str
+    corporation_id: str
+    transaction: TransactionRecord
+    execution: ExecutionRecord
+    scenario_label: str = "normal"
+
+
 class Event(BaseModel):
     """One entry in the append-only event stream (§5.1).
 
