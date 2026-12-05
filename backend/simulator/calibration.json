@@ -1,0 +1,140 @@
+{
+  "generated_at": "2026-12-05T18:17:52Z",
+  "note": "Summary statistics only; used to parameterize generate.py. No raw rows retained.",
+  "transactions": {
+    "source": "eexzzm/IBM-Transactions-for-Anti-Money-Laundering-HI-Small-Trans",
+    "rows_sampled": 4000,
+    "rows_used_ap_usd_clean": 543,
+    "format_mix": {
+      "ACH": 0.2744,
+      "Cheque": 0.663,
+      "Wire": 0.0626
+    },
+    "amount_by_format": {
+      "ACH": {
+        "n": 149,
+        "log_mean": 7.2244,
+        "log_std": 2.838,
+        "p5": 23.04,
+        "p25": 202.43,
+        "p50": 1656.51,
+        "p75": 4340.17,
+        "p95": 249815.82,
+        "p99": 9256267.52
+      },
+      "Cheque": {
+        "n": 360,
+        "log_mean": 7.4977,
+        "log_std": 2.7023,
+        "p5": 52.12,
+        "p25": 296.03,
+        "p50": 1221.75,
+        "p75": 6169.47,
+        "p95": 449259.82,
+        "p99": 2558744.43
+      },
+      "Wire": {
+        "n": 34,
+        "log_mean": 6.7717,
+        "log_std": 3.5887,
+        "p5": 7.38,
+        "p25": 70.74,
+        "p50": 542.71,
+        "p75": 3975.38,
+        "p95": 1736092.09,
+        "p99": 25776542.72
+      }
+    },
+    "hour_of_day_dist": [
+      0.296,
+      0.0983,
+      0.0993,
+      0.0993,
+      0.0059,
+      0.1003,
+      0.0983,
+      0.0,
+      0.001,
+      0.001,
+      0.0,
+      0.0,
+      0.0,
+      0.0029,
+      0.0983,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0983,
+      0.0,
+      0.001,
+      0.0,
+      0.0
+    ]
+  },
+  "agent": {
+    "source": "pyromind/agentic-tool-call-dataset-12k",
+    "conversations_sampled": 1100,
+    "tool_calls_per_task": {
+      "mean": 6.356,
+      "p5": 1.0,
+      "p25": 1.0,
+      "p50": 1.0,
+      "p75": 4.0,
+      "p95": 37.0,
+      "p99": 107.0
+    },
+    "llm_turns_per_task": {
+      "mean": 6.356,
+      "p5": 1.0,
+      "p25": 1.0,
+      "p50": 1.0,
+      "p75": 4.0,
+      "p95": 37.0,
+      "p99": 107.0
+    },
+    "parallel_calls_per_turn": {
+      "mean": 1.0,
+      "p5": 1.0,
+      "p25": 1.0,
+      "p50": 1.0,
+      "p75": 1.0,
+      "p95": 1.0,
+      "p99": 1.0
+    },
+    "system_prompt_tokens": {
+      "p5": 104.0,
+      "p25": 209.0,
+      "p50": 389.0,
+      "p75": 682.0,
+      "p95": 3461.0,
+      "p99": 5855.03
+    },
+    "user_message_tokens": {
+      "p5": 37.0,
+      "p25": 51.0,
+      "p50": 65.0,
+      "p75": 103.0,
+      "p95": 219.0,
+      "p99": 313.0
+    },
+    "assistant_output_tokens": {
+      "p5": 14.55,
+      "p25": 52.0,
+      "p50": 155.5,
+      "p75": 467.25,
+      "p95": 1766.0,
+      "p99": 3415.52
+    },
+    "tool_result_tokens": {
+      "p5": 13.55,
+      "p25": 149.0,
+      "p50": 595.0,
+      "p75": 803.0,
+      "p95": 2807.8,
+      "p99": 7540.17
+    },
+    "tool_error_rate": 0.0057,
+    "repeated_call_ratio_mean": 0.0065
+  }
+}
