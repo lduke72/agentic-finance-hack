@@ -1,0 +1,370 @@
+{
+  "corporation": {
+    "corporation_id": "corp_001",
+    "name": "Halvorsen Fabrication Co.",
+    "industry": "industrial manufacturing",
+    "country": "US",
+    "base_currency": "USD",
+    "fiscal_quarter_ends": [
+      "03-31",
+      "06-30",
+      "09-30",
+      "12-31"
+    ]
+  },
+  "accounts": [
+    {
+      "account_id": "acct_001",
+      "name": "Operating",
+      "type": "operating",
+      "bank_platform": "nexus_banking",
+      "number_last4": "4410",
+      "balance": 2720494.7499814187,
+      "min_reserve": 750000.0
+    },
+    {
+      "account_id": "acct_002",
+      "name": "Payroll",
+      "type": "payroll",
+      "bank_platform": "nexus_banking",
+      "number_last4": "7782",
+      "balance": 1100000.0,
+      "min_reserve": 400000.0
+    },
+    {
+      "account_id": "acct_003",
+      "name": "Reserve",
+      "type": "reserve",
+      "bank_platform": "nexus_banking",
+      "number_last4": "9035",
+      "balance": 5000000.0,
+      "min_reserve": 4000000.0
+    }
+  ],
+  "suppliers": [
+    {
+      "supplier_id": "supplier_01",
+      "name": "Kestrel Logistics Ltd",
+      "category": "logistics",
+      "typical_amount": 1765.08,
+      "rail": "ACH",
+      "payee_id": "payee_001",
+      "routing_last4": "4896",
+      "account_last4": "8726",
+      "onboarded": "2023-03-10"
+    },
+    {
+      "supplier_id": "supplier_02",
+      "name": "Brightwater Steel Supply",
+      "category": "raw_materials",
+      "typical_amount": 442.85,
+      "rail": "ACH",
+      "payee_id": "payee_002",
+      "routing_last4": "7275",
+      "account_last4": "7621",
+      "onboarded": "2024-08-31"
+    },
+    {
+      "supplier_id": "supplier_03",
+      "name": "Orrin Polymer Works",
+      "category": "raw_materials",
+      "typical_amount": 2674.48,
+      "rail": "ACH",
+      "payee_id": "payee_003",
+      "routing_last4": "8556",
+      "account_last4": "5053",
+      "onboarded": "2024-02-05"
+    },
+    {
+      "supplier_id": "supplier_04",
+      "name": "Tallis Office Goods",
+      "category": "office",
+      "typical_amount": 2970.06,
+      "rail": "ACH",
+      "payee_id": "payee_004",
+      "routing_last4": "4336",
+      "account_last4": "4621",
+      "onboarded": "2024-10-20"
+    },
+    {
+      "supplier_id": "supplier_05",
+      "name": "Cobalt Ridge Cloud",
+      "category": "cloud_software",
+      "typical_amount": 2111.23,
+      "rail": "ACH",
+      "payee_id": "payee_005",
+      "routing_last4": "1829",
+      "account_last4": "5990",
+      "onboarded": "2024-12-11"
+    },
+    {
+      "supplier_id": "supplier_06",
+      "name": "Fenwick Industrial Gases",
+      "category": "raw_materials",
+      "typical_amount": 9953.43,
+      "rail": "ACH",
+      "payee_id": "payee_006",
+      "routing_last4": "1574",
+      "account_last4": "2486",
+      "onboarded": "2024-08-29"
+    },
+    {
+      "supplier_id": "supplier_07",
+      "name": "Juniper Freight Partners",
+      "category": "logistics",
+      "typical_amount": 596.9,
+      "rail": "ACH",
+      "payee_id": "payee_007",
+      "routing_last4": "5010",
+      "account_last4": "9037",
+      "onboarded": "2024-06-26"
+    },
+    {
+      "supplier_id": "supplier_08",
+      "name": "Meadowlark Facilities",
+      "category": "facilities",
+      "typical_amount": 856.98,
+      "rail": "ACH",
+      "payee_id": "payee_008",
+      "routing_last4": "8004",
+      "account_last4": "5479",
+      "onboarded": "2023-02-05"
+    },
+    {
+      "supplier_id": "supplier_09",
+      "name": "Pellucid Analytics",
+      "category": "consulting",
+      "typical_amount": 1987.77,
+      "rail": "ACH",
+      "payee_id": "payee_009",
+      "routing_last4": "9301",
+      "account_last4": "7702",
+      "onboarded": "2023-10-21"
+    },
+    {
+      "supplier_id": "supplier_10",
+      "name": "Ashgrove Electrical",
+      "category": "components",
+      "typical_amount": 718.6,
+      "rail": "ACH",
+      "payee_id": "payee_010",
+      "routing_last4": "9706",
+      "account_last4": "1687",
+      "onboarded": "2024-01-11"
+    },
+    {
+      "supplier_id": "supplier_11",
+      "name": "Strand & Weller Legal",
+      "category": "professional_services",
+      "typical_amount": 4370.51,
+      "rail": "ACH",
+      "payee_id": "payee_011",
+      "routing_last4": "7177",
+      "account_last4": "5280",
+      "onboarded": "2023-09-22"
+    },
+    {
+      "supplier_id": "supplier_12",
+      "name": "Northvale Power Co-op",
+      "category": "utilities",
+      "typical_amount": 2582.25,
+      "rail": "ACH",
+      "payee_id": "payee_012",
+      "routing_last4": "3041",
+      "account_last4": "2446",
+      "onboarded": "2024-10-28"
+    },
+    {
+      "supplier_id": "supplier_13",
+      "name": "Quillfeather Staffing",
+      "category": "staffing",
+      "typical_amount": 1044.26,
+      "rail": "ACH",
+      "payee_id": "payee_013",
+      "routing_last4": "7909",
+      "account_last4": "8489",
+      "onboarded": "2023-12-15"
+    },
+    {
+      "supplier_id": "supplier_14",
+      "name": "Ironbark Fasteners",
+      "category": "components",
+      "typical_amount": 1435.29,
+      "rail": "ACH",
+      "payee_id": "payee_014",
+      "routing_last4": "8242",
+      "account_last4": "3155",
+      "onboarded": "2024-06-29"
+    },
+    {
+      "supplier_id": "supplier_15",
+      "name": "Silverline Packaging",
+      "category": "packaging",
+      "typical_amount": 1614.4,
+      "rail": "ACH",
+      "payee_id": "payee_015",
+      "routing_last4": "8243",
+      "account_last4": "1066",
+      "onboarded": "2024-09-29"
+    },
+    {
+      "supplier_id": "supplier_16",
+      "name": "Harrowgate Machine Tools",
+      "category": "equipment",
+      "typical_amount": 7583.99,
+      "rail": "ACH",
+      "payee_id": "payee_016",
+      "routing_last4": "8081",
+      "account_last4": "3493",
+      "onboarded": "2024-09-16"
+    },
+    {
+      "supplier_id": "supplier_17",
+      "name": "Lumen Bay Telecom",
+      "category": "utilities",
+      "typical_amount": 752.47,
+      "rail": "ACH",
+      "payee_id": "payee_017",
+      "routing_last4": "1335",
+      "account_last4": "2258",
+      "onboarded": "2023-07-16"
+    },
+    {
+      "supplier_id": "supplier_18",
+      "name": "Copperleaf Coatings",
+      "category": "raw_materials",
+      "typical_amount": 1461.13,
+      "rail": "ACH",
+      "payee_id": "payee_018",
+      "routing_last4": "2030",
+      "account_last4": "8694",
+      "onboarded": "2024-03-28"
+    },
+    {
+      "supplier_id": "supplier_19",
+      "name": "Westmere Safety Supply",
+      "category": "facilities",
+      "typical_amount": 873.4,
+      "rail": "ACH",
+      "payee_id": "payee_019",
+      "routing_last4": "6087",
+      "account_last4": "5981",
+      "onboarded": "2023-03-14"
+    },
+    {
+      "supplier_id": "supplier_20",
+      "name": "Glenrock Insurance Brokers",
+      "category": "professional_services",
+      "typical_amount": 3021.31,
+      "rail": "CHECK",
+      "payee_id": "payee_020",
+      "routing_last4": "6032",
+      "account_last4": "4127",
+      "onboarded": "2023-12-16"
+    },
+    {
+      "supplier_id": "supplier_21",
+      "name": "Tidewell Water Services",
+      "category": "utilities",
+      "typical_amount": 3243.92,
+      "rail": "ACH",
+      "payee_id": "payee_021",
+      "routing_last4": "9932",
+      "account_last4": "8679",
+      "onboarded": "2023-01-28"
+    },
+    {
+      "supplier_id": "supplier_22",
+      "name": "Rowan Precision Castings",
+      "category": "components",
+      "typical_amount": 459.15,
+      "rail": "ACH",
+      "payee_id": "payee_022",
+      "routing_last4": "3105",
+      "account_last4": "9257",
+      "onboarded": "2023-08-23"
+    },
+    {
+      "supplier_id": "supplier_23",
+      "name": "Vantor Security Systems",
+      "category": "facilities",
+      "typical_amount": 2698.09,
+      "rail": "ACH",
+      "payee_id": "payee_023",
+      "routing_last4": "5544",
+      "account_last4": "8054",
+      "onboarded": "2025-03-07"
+    },
+    {
+      "supplier_id": "supplier_24",
+      "name": "Elmstead Payroll Services",
+      "category": "professional_services",
+      "typical_amount": 898.28,
+      "rail": "ACH",
+      "payee_id": "payee_024",
+      "routing_last4": "6978",
+      "account_last4": "3890",
+      "onboarded": "2023-05-14"
+    }
+  ],
+  "platforms": [
+    {
+      "platform_id": "nexus_banking",
+      "name": "Nexus Banking",
+      "kind": "corporate_bank",
+      "web_base": "https://portal.nexusbank.example",
+      "api_base": "https://api.nexusbank.example/v2"
+    },
+    {
+      "platform_id": "ledgerflow_ap",
+      "name": "LedgerFlow AP",
+      "kind": "accounts_payable",
+      "web_base": "https://app.ledgerflow.example",
+      "api_base": "https://api.ledgerflow.example/v1"
+    },
+    {
+      "platform_id": "corp_policy_engine",
+      "name": "Halvorsen Payment Policy",
+      "kind": "internal_policy",
+      "web_base": null,
+      "api_base": "https://policy.halvorsen.example/v1"
+    }
+  ],
+  "agent_configs": [
+    {
+      "agent_id": "payments_agent",
+      "configuration_version": "cfg_v1",
+      "model": "agent-large",
+      "prompt_caching": true,
+      "system_prompt_tokens": 2400,
+      "permitted_tools": [
+        "get_pending_invoices",
+        "get_invoice",
+        "mark_invoice_paid",
+        "verify_beneficiary",
+        "check_balance",
+        "check_payment_policy",
+        "execute_payment",
+        "get_payment_status",
+        "browser"
+      ],
+      "per_transaction_limit": 75000,
+      "daily_cumulative_limit": 400000,
+      "retry_budget": 2,
+      "verification_required": true,
+      "token_budget_per_task": 120000
+    }
+  ],
+  "model_pricing_usd_per_mtok": {
+    "agent-large": {
+      "input": 3.0,
+      "cached_input": 0.3,
+      "output": 15.0
+    },
+    "agent-small": {
+      "input": 0.8,
+      "cached_input": 0.08,
+      "output": 4.0
+    }
+  }
+}
